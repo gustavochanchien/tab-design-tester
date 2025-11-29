@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rounded Tab CSS Playground</title>
+  <style>
+    :root {
+      --r-top: 25px;        /* top border radius */
+      --r-mask: 25px;       /* mask / notch radius */
+      --r-side: 50px;       /* side (horizontal) radius */
+      --tab-line-height: 1.8;
+      --tab-padding-inline: 0.5em;
+      --tab-font-size: 0.95rem;
+      --tab-bg: #bd5532;
+      --tab-fg: #f9fafb;
+      --tab-shadow-blur: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+    }
+
+    p.description {
+      max-width: 680px;
+      margin-bottom: 2rem;
+      color: #9ca3af;
+      font-size: 0.95rem;
+    }
+
+    p.description a {
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+
+    p.description a:hover {
+      text-decoration: underline;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: #020617;
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid #1f2937;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.9rem;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e5e7eb;
+    }
+
+    .control-group small {
+      color: #9ca3af;
+      font-size: 0.75rem;
+    }
+
+    .control-group input[type="text"] {
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.85rem;
+    }
+
+    .value-display {
+      font-variant-numeric: tabular-nums;
+      color: #a5b4fc;
+      margin-left: 0.5rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+      border: 1px solid #374151;
+      background: #020617;
+      padding: 0.1rem;
+      cursor: pointer;
+    }
+
+    button {
+      appearance: none;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+
+    button:hover {
+      background: #1f2937;
+    }
+
+    button.preset-delete {
+      padding-inline: 0.55rem;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .preview-item {
+      padding: 0.9rem 1rem;
+      border-radius: 0.9rem;
+      background: radial-gradient(circle at top left, #1e293b, #020617);
+      border: 1px solid #1f2937;
+    }
+
+    .preview-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 0.75rem;
+    }
+
+    .preview-tab-wrapper {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .preview-background {
+      flex: 1;
+      border-bottom: 2px solid #111827;
+      height: 2.2rem;
+      position: relative;
+    }
+
+    .preview-background::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: -0.4rem;
+      height: 0.4rem;
+      background: linear-gradient(to right, #111827, #020617);
+      opacity: 0.65;
+      filter: blur(6px);
+    }
+
+    .rounded-tab {
+      line-height: var(--tab-line-height);
+      padding-inline: var(--tab-padding-inline);
+      background: var(--tab-bg) border-box; /* border-box is needed for gradient borders */
+      width: fit-content;
+      color: var(--tab-fg);
+      font-size: var(--tab-font-size);
+      white-space: nowrap;
+      cursor: default;
+      box-shadow: 0 6px var(--tab-shadow-blur) rgba(0, 0, 0, 0.45);
+    }
+
+    /* LEFT TAB VARIANT */
+    .rounded-tab.tab-left {
+      border-right: var(--r-mask) solid #0000;
+      border-radius: var(--r-top) var(--r-side) 0 0 / var(--r-top);
+      mask:
+        radial-gradient(var(--r-mask) at 100% 0,#0000 98%,#000 101%)
+          100% 100%/var(--r-mask) var(--r-mask) no-repeat,
+        conic-gradient(#000 0 0) padding-box;
+      -webkit-mask:
+        radial-gradient(var(--r-mask) at 100% 0,#0000 98%,#000 101%)
+          100% 100%/var(--r-mask) var(--r-mask) no-repeat,
+        conic-gradient(#000 0 0) padding-box;
+    }
+
+    /* MIDDLE / STRIP TAB VARIANT */
+    .rounded-tab.tab-middle {
+      border-inline: var(--r-mask) solid #0000;
+      border-radius: var(--r-side) var(--r-side) 0 0 / var(--r-top);
+      mask:
+        radial-gradient(var(--r-mask) at var(--r-mask) 0,#0000 98%,#000 101%)
+          calc(-1 * var(--r-mask)) 100%/100% var(--r-mask) repeat-x,
+        conic-gradient(#000 0 0) padding-box;
+      -webkit-mask:
+        radial-gradient(var(--r-mask) at var(--r-mask) 0,#0000 98%,#000 101%)
+          calc(-1 * var(--r-mask)) 100%/100% var(--r-mask) repeat-x,
+        conic-gradient(#000 0 0) padding-box;
+    }
+
+    /* RIGHT TAB VARIANT */
+    .rounded-tab.tab-right {
+      border-left: var(--r-mask) solid #0000;
+      border-radius: var(--r-side) var(--r-top) 0 0 / var(--r-top) var(--r-top) 0 0;
+      mask:
+        radial-gradient(var(--r-mask) at 0 0,#0000 98%,#000 101%)
+          0 100%/var(--r-mask) var(--r-mask) no-repeat,
+        conic-gradient(#000 0 0) padding-box;
+      -webkit-mask:
+        radial-gradient(var(--r-mask) at 0 0,#0000 98%,#000 101%)
+          0 100%/var(--r-mask) var(--r-mask) no-repeat,
+        conic-gradient(#000 0 0) padding-box;
+    }
+
+    /* Live CSS output styling */
+    .css-output {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .css-block-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 0.3rem;
+    }
+
+    .css-output textarea {
+      width: 100%;
+      min-height: 7rem;
+      border-radius: 0.5rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace;
+      font-size: 0.8rem;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    /* Presets section */
+    .presets-panel {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #111827;
+    }
+
+    .presets-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
+    }
+
+    .presets-header h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .presets-header small {
+      color: #6b7280;
+      font-size: 0.7rem;
+    }
+
+    .presets-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+    }
+
+    .preset-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.3rem 0.6rem;
+      border-radius: 0.6rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid #111827;
+    }
+
+    .preset-name {
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .preset-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .presets-empty {
+      margin: 0.2rem 0 0;
+      color: #6b7280;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Rounded Tab CSS Playground</h1>
+  <p class="description">
+    Shapes are based on the
+    <a href="https://css-shape.com/rounded-tab/" target="_blank" rel="noreferrer">
+      Rounded tab
+    </a>
+    presets from css-shape.com; this playground just exposes the main variables so you can tweak them.
+    All three tab variants below share the same values so you can compare shapes quickly.
+  </p>
+
+  <div class="layout">
+    <!-- CONTROLS PANEL -->
+    <div class="panel">
+      <h2>Controls</h2>
+      <div class="controls">
+        <!-- Top radius (border) -->
+        <div class="control-group">
+          <label for="radiusTop">
+            Top radius (border)
+            <span class="value-display"><span id="radiusTopValue">25</span>px</span>
+          </label>
+          <input id="radiusTop" type="range" min="0" max="80" value="25" />
+          <small>Controls the curvature of the top corners.</small>
+        </div>
+
+        <!-- Mask radius (notch) -->
+        <div class="control-group">
+          <label for="radiusMask">
+            Mask radius (notch)
+            <span class="value-display"><span id="radiusMaskValue">25</span>px</span>
+          </label>
+          <input id="radiusMask" type="range" min="0" max="80" value="25" />
+          <small>Controls the radius used for the notch and side borders.</small>
+        </div>
+
+        <!-- Side radius (horizontal) -->
+        <div class="control-group">
+          <label for="radiusSide">
+            Side radius (horizontal)
+            <span class="value-display"><span id="radiusSideValue">50</span>px</span>
+          </label>
+          <input id="radiusSide" type="range" min="0" max="160" value="50" />
+          <small>Controls how far the sides curve horizontally.</small>
+        </div>
+
+        <!-- Line-height -->
+        <div class="control-group">
+          <label for="lineHeight">
+            Line-height
+            <span class="value-display" id="lineHeightValue">1.8</span>
+          </label>
+          <input id="lineHeight" type="range" min="1" max="4" step="0.1" value="1.8" />
+          <small>Affects the tab height and vertical spacing of the text.</small>
+        </div>
+
+        <!-- Padding -->
+        <div class="control-group">
+          <label for="padding">
+            Padding-inline
+            <span class="value-display"><span id="paddingValue">0.5</span>em</span>
+          </label>
+          <input id="padding" type="range" min="0" max="6" step="0.1" value="0.5" />
+          <small>Horizontal padding inside the tab.</small>
+        </div>
+
+        <!-- Font size -->
+        <div class="control-group">
+          <label for="fontSize">
+            Font size
+            <span class="value-display"><span id="fontSizeValue">0.95</span>rem</span>
+          </label>
+          <input id="fontSize" type="range" min="0.7" max="1.6" step="0.05" value="0.95" />
+          <small>Controls the size of the tab label text.</small>
+        </div>
+
+        <!-- Background color -->
+        <div class="control-group">
+          <label for="background">
+            Background color
+          </label>
+          <input id="background" type="color" value="#bd5532" />
+          <small>Changes the fill color of all tabs.</small>
+        </div>
+
+        <!-- Text color -->
+        <div class="control-group">
+          <label for="foreground">
+            Text color
+          </label>
+          <input id="foreground" type="color" value="#f9fafb" />
+          <small>Changes the text color inside the tab.</small>
+        </div>
+
+        <!-- Shadow blur -->
+        <div class="control-group">
+          <label for="shadowBlur">
+            Shadow blur
+            <span class="value-display"><span id="shadowBlurValue">8</span>px</span>
+          </label>
+          <input id="shadowBlur" type="range" min="0" max="32" step="1" value="8" />
+          <small>Controls how soft the tab drop shadow appears.</small>
+        </div>
+      </div>
+
+      <!-- PRESETS PANEL -->
+      <div class="presets-panel">
+        <div class="presets-header">
+          <h3>Saved views</h3>
+          <small>Stored locally in this browser</small>
+        </div>
+
+        <div class="control-group">
+          <label for="presetName">
+            Name
+          </label>
+          <input
+            id="presetName"
+            type="text"
+            placeholder="e.g. Soft pill, Wide strip, Compact"
+          />
+        </div>
+
+        <button id="savePresetBtn" type="button">
+          Save current view
+        </button>
+
+        <div id="presetsList" class="presets-list">
+          <!-- Filled by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW + CSS PANEL -->
+    <div class="panel">
+      <h2>Preview</h2>
+      <div class="preview-grid">
+        <div class="preview-item">
+          <div class="preview-label">Left tab variant</div>
+          <div class="preview-tab-wrapper">
+            <div class="rounded-tab tab-left">Left tab</div>
+            <div class="preview-background"></div>
+          </div>
+        </div>
+
+        <div class="preview-item">
+          <div class="preview-label">Middle / strip tab variant</div>
+          <div class="preview-tab-wrapper">
+            <div class="rounded-tab tab-middle">Middle tab</div>
+            <div class="preview-background"></div>
+          </div>
+        </div>
+
+        <div class="preview-item">
+          <div class="preview-label">Right tab variant</div>
+          <div class="preview-tab-wrapper">
+            <div class="preview-background"></div>
+            <div class="rounded-tab tab-right">Right tab</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:1.5rem;">Live CSS</h2>
+      <p class="description" style="margin-bottom:1rem;">
+        Copy any snippet below. The base styles define the shared variables; the left, middle, and right
+        blocks apply the shape for each tab variant.
+      </p>
+
+      <div class="css-output">
+        <div class="css-block">
+          <div class="css-block-title">Base tab styles (.rounded-tab)</div>
+          <textarea id="cssBase" readonly></textarea>
+        </div>
+        <div class="css-block">
+          <div class="css-block-title">Left variant (.rounded-tab.tab-left)</div>
+          <textarea id="cssLeft" readonly></textarea>
+        </div>
+        <div class="css-block">
+          <div class="css-block-title">Middle variant (.rounded-tab.tab-middle)</div>
+          <textarea id="cssMiddle" readonly></textarea>
+        </div>
+        <div class="css-block">
+          <div class="css-block-title">Right variant (.rounded-tab.tab-right)</div>
+          <textarea id="cssRight" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tiny helper so we don't keep writing document.getElementById
+    const $ = (id) => document.getElementById(id);
+    const root = document.documentElement;
+
+    // --- Inputs / controls ----------------------------------------------------
+    const radiusTopInput   = $('radiusTop');
+    const radiusMaskInput  = $('radiusMask');
+    const radiusSideInput  = $('radiusSide');
+    const lineHeightInput  = $('lineHeight');
+    const paddingInput     = $('padding');
+    const fontSizeInput    = $('fontSize');
+    const bgInput          = $('background');
+    const fgInput          = $('foreground');
+    const shadowBlurInput  = $('shadowBlur');
+
+    // Value labels shown next to the sliders
+    const radiusTopValue   = $('radiusTopValue');
+    const radiusMaskValue  = $('radiusMaskValue');
+    const radiusSideValue  = $('radiusSideValue');
+    const lineHeightValue  = $('lineHeightValue');
+    const paddingValue     = $('paddingValue');
+    const fontSizeValue    = $('fontSizeValue');
+    const shadowBlurValue  = $('shadowBlurValue');
+
+    // Live CSS textareas
+    const cssBaseEl   = $('cssBase');
+    const cssLeftEl   = $('cssLeft');
+    const cssMiddleEl = $('cssMiddle');
+    const cssRightEl  = $('cssRight');
+
+    // Preset controls
+    const presetNameInput = $('presetName');
+    const savePresetBtn   = $('savePresetBtn');
+    const presetsListEl   = $('presetsList');
+
+    const STORAGE_KEY = 'roundedTabPresets';
+    let presets = [];
+
+    // --- Local storage helpers -----------------------------------------------
+
+    const supportsLocalStorage = () => {
+      try {
+        return 'localStorage' in window && window.localStorage != null;
+      } catch {
+        // If anything throws here, just treat it as "no storage"
+        return false;
+      }
+    };
+
+    const hasLocalStorage = supportsLocalStorage();
+
+    const loadPresets = () => {
+      if (!hasLocalStorage) {
+        presets = [];
+        return;
+      }
+
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        presets = raw ? JSON.parse(raw) : [];
+      } catch {
+        presets = [];
+      }
+    };
+
+    const savePresets = () => {
+      if (!hasLocalStorage) return;
+
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+      } catch {
+        // Storage is just a nice bonus; if it fails we quietly ignore it
+      }
+    };
+
+    // Build a preset object from whatever the UI currently looks like
+    const createPresetFromCurrent = (name) => {
+      const trimmedName = name && name.trim();
+      const fallbackName = `Preset ${presets.length + 1}`;
+
+      return {
+        id: Date.now().toString(),
+        name: trimmedName || fallbackName,
+        radiusTop: Number(radiusTopInput.value),
+        radiusMask: Number(radiusMaskInput.value),
+        radiusSide: Number(radiusSideInput.value),
+        lineHeight: Number(lineHeightInput.value),
+        padding: Number(paddingInput.value),
+        fontSize: Number(fontSizeInput.value),
+        bg: bgInput.value,
+        fg: fgInput.value,
+        shadowBlur: Number(shadowBlurInput.value),
+      };
+    };
+
+    // Take a preset and push all the values back into the UI + CSS variables
+    const applyPreset = (preset) => {
+      radiusTopInput.value  = preset.radiusTop;
+      radiusMaskInput.value = preset.radiusMask;
+      radiusSideInput.value = preset.radiusSide;
+      lineHeightInput.value = preset.lineHeight;
+      paddingInput.value    = preset.padding;
+      fontSizeInput.value   = preset.fontSize;
+      bgInput.value         = preset.bg;
+      fgInput.value         = preset.fg;
+      shadowBlurInput.value = preset.shadowBlur;
+
+      // Re-run the individual update functions so the UI + CSS stay in sync
+      updateRadiusTop();
+      updateRadiusMask();
+      updateRadiusSide();
+      updateLineHeight();
+      updatePadding();
+      updateFontSize();
+      updateBackground();
+      updateForeground();
+      updateShadowBlur();
+    };
+
+    // Render the list of presets inside the "Saved views" box
+    const renderPresets = () => {
+      presetsListEl.innerHTML = '';
+
+      if (!presets.length) {
+        const empty = document.createElement('p');
+        empty.className = 'presets-empty';
+        empty.textContent = hasLocalStorage
+          ? 'No saved views yet.'
+          : 'Local storage is not available in this browser.';
+        presetsListEl.appendChild(empty);
+        return;
+      }
+
+      presets.forEach((preset) => {
+        const row = document.createElement('div');
+        row.className = 'preset-item';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'preset-name';
+        nameSpan.textContent = preset.name;
+        row.appendChild(nameSpan);
+
+        const actions = document.createElement('div');
+        actions.className = 'preset-actions';
+
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'preset-apply';
+        applyBtn.textContent = 'Apply';
+        applyBtn.addEventListener('click', () => applyPreset(preset));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'preset-delete';
+        deleteBtn.textContent = '✕';
+        deleteBtn.setAttribute('aria-label', `Delete preset ${preset.name}`);
+        deleteBtn.addEventListener('click', () => {
+          presets = presets.filter((p) => p.id !== preset.id);
+          savePresets();
+          renderPresets();
+        });
+
+        actions.appendChild(applyBtn);
+        actions.appendChild(deleteBtn);
+
+        row.appendChild(actions);
+        presetsListEl.appendChild(row);
+      });
+    };
+
+    // --- CSS variable + live output helpers ----------------------------------
+
+    const updateRadiusTop = () => {
+      const value = radiusTopInput.value;
+      root.style.setProperty('--r-top', `${value}px`);
+      radiusTopValue.textContent = value;
+      updateCssOutput();
+    };
+
+    const updateRadiusMask = () => {
+      const value = radiusMaskInput.value;
+      root.style.setProperty('--r-mask', `${value}px`);
+      radiusMaskValue.textContent = value;
+      updateCssOutput();
+    };
+
+    const updateRadiusSide = () => {
+      const value = radiusSideInput.value;
+      root.style.setProperty('--r-side', `${value}px`);
+      radiusSideValue.textContent = value;
+      updateCssOutput();
+    };
+
+    const updateLineHeight = () => {
+      const value = lineHeightInput.value;
+      root.style.setProperty('--tab-line-height', value);
+      lineHeightValue.textContent = value;
+      updateCssOutput();
+    };
+
+    const updatePadding = () => {
+      const value = paddingInput.value;
+      root.style.setProperty('--tab-padding-inline', `${value}em`);
+      paddingValue.textContent = value;
+      updateCssOutput();
+    };
+
+    const updateFontSize = () => {
+      const value = fontSizeInput.value;
+      root.style.setProperty('--tab-font-size', `${value}rem`);
+      fontSizeValue.textContent = value;
+      updateCssOutput();
+    };
+
+    const updateBackground = () => {
+      const value = bgInput.value;
+      root.style.setProperty('--tab-bg', value);
+      updateCssOutput();
+    };
+
+    const updateForeground = () => {
+      const value = fgInput.value;
+      root.style.setProperty('--tab-fg', value);
+      updateCssOutput();
+    };
+
+    const updateShadowBlur = () => {
+      const value = shadowBlurInput.value;
+      root.style.setProperty('--tab-shadow-blur', `${value}px`);
+      shadowBlurValue.textContent = value;
+      updateCssOutput();
+    };
+
+    // Keep the "Live CSS" textareas in sync with the current slider values
+    const updateCssOutput = () => {
+      const rTop       = radiusTopInput.value;
+      const rMask      = radiusMaskInput.value;
+      const rSide      = radiusSideInput.value;
+      const lh         = lineHeightInput.value;
+      const padding    = paddingInput.value;
+      const fSize      = fontSizeInput.value;
+      const bg         = bgInput.value;
+      const fg         = fgInput.value;
+      const shadowBlur = shadowBlurInput.value;
+
+      const baseCss = `
+.rounded-tab {
+  --r-top: ${rTop}px;
+  --r-mask: ${rMask}px;
+  --r-side: ${rSide}px;
+  --tab-line-height: ${lh};
+  --tab-padding-inline: ${padding}em;
+  --tab-font-size: ${fSize}rem;
+  --tab-bg: ${bg};
+  --tab-fg: ${fg};
+  --tab-shadow-blur: ${shadowBlur}px;
+  line-height: var(--tab-line-height);
+  padding-inline: var(--tab-padding-inline);
+  background: var(--tab-bg) border-box;
+  color: var(--tab-fg);
+  font-size: var(--tab-font-size);
+  box-shadow: 0 6px var(--tab-shadow-blur) rgba(0, 0, 0, 0.45);
+  width: fit-content;
+}`;
+
+      const leftCss = `
+.rounded-tab.tab-left {
+  border-right: var(--r-mask) solid #0000;
+  border-radius: var(--r-top) var(--r-side) 0 0 / var(--r-top);
+  mask:
+    radial-gradient(var(--r-mask) at 100% 0,#0000 98%,#000 101%)
+      100% 100%/var(--r-mask) var(--r-mask) no-repeat,
+    conic-gradient(#000 0 0) padding-box;
+  -webkit-mask:
+    radial-gradient(var(--r-mask) at 100% 0,#0000 98%,#000 101%)
+      100% 100%/var(--r-mask) var(--r-mask) no-repeat,
+    conic-gradient(#000 0 0) padding-box;
+}`;
+
+      const middleCss = `
+.rounded-tab.tab-middle {
+  border-inline: var(--r-mask) solid #0000;
+  border-radius: var(--r-side) var(--r-side) 0 0 / var(--r-top);
+  mask:
+    radial-gradient(var(--r-mask) at var(--r-mask) 0,#0000 98%,#000 101%)
+      calc(-1 * var(--r-mask)) 100%/100% var(--r-mask) repeat-x,
+    conic-gradient(#000 0 0) padding-box;
+  -webkit-mask:
+    radial-gradient(var(--r-mask) at var(--r-mask) 0,#0000 98%,#000 101%)
+      calc(-1 * var(--r-mask)) 100%/100% var(--r-mask) repeat-x,
+    conic-gradient(#000 0 0) padding-box;
+}`;
+
+      const rightCss = `
+.rounded-tab.tab-right {
+  border-left: var(--r-mask) solid #0000;
+  border-radius: var(--r-side) var(--r-top) 0 0 / var(--r-top) var(--r-top) 0 0;
+  mask:
+    radial-gradient(var(--r-mask) at 0 0,#0000 98%,#000 101%)
+      0 100%/var(--r-mask) var(--r-mask) no-repeat,
+    conic-gradient(#000 0 0) padding-box;
+  -webkit-mask:
+    radial-gradient(var(--r-mask) at 0 0,#0000 98%,#000 101%)
+      0 100%/var(--r-mask) var(--r-mask) no-repeat,
+    conic-gradient(#000 0 0) padding-box;
+}`;
+
+      cssBaseEl.value   = baseCss.trim();
+      cssLeftEl.value   = leftCss.trim();
+      cssMiddleEl.value = middleCss.trim();
+      cssRightEl.value  = rightCss.trim();
+    };
+
+    // --- Event wiring ---------------------------------------------------------
+
+    radiusTopInput.addEventListener('input',   updateRadiusTop);
+    radiusMaskInput.addEventListener('input',  updateRadiusMask);
+    radiusSideInput.addEventListener('input',  updateRadiusSide);
+    lineHeightInput.addEventListener('input',  updateLineHeight);
+    paddingInput.addEventListener('input',     updatePadding);
+    fontSizeInput.addEventListener('input',    updateFontSize);
+    bgInput.addEventListener('input',          updateBackground);
+    fgInput.addEventListener('input',          updateForeground);
+    shadowBlurInput.addEventListener('input',  updateShadowBlur);
+
+    savePresetBtn.addEventListener('click', () => {
+      const newPreset = createPresetFromCurrent(presetNameInput.value);
+      presets.push(newPreset);
+      savePresets();
+      renderPresets();
+      presetNameInput.value = '';
+    });
+
+    // --- Kick things off ------------------------------------------------------
+
+    // Pull presets from storage (if we can), sync sliders -> CSS, and paint the list
+    loadPresets();
+    updateRadiusTop();
+    updateRadiusMask();
+    updateRadiusSide();
+    updateLineHeight();
+    updatePadding();
+    updateFontSize();
+    updateBackground();
+    updateForeground();
+    updateShadowBlur();
+    renderPresets();
+  </script>
+</body>
+</html>
